@@ -197,7 +197,7 @@ class Plugin:
 
     async def _send_reply(self, bot_id: str, event: Any, text: str) -> None:
         """回复到当前会话。"""
-        from mohobot.models.onebot import GroupMessageEvent, PrivateMessageEvent
+        from mohobot.api import GroupMessageEvent, PrivateMessageEvent
 
         if self._ws_server is None:
             return

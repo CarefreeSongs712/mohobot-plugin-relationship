@@ -111,7 +111,7 @@ class PluginConfig:
         并发修改/面板保存后, 后续协程必须基于最新状态操作,
         否则旧快照写回会覆盖他人的修改(丢更新)。
         """
-        from mohobot.file_store import json_read
+        from mohobot.api import json_read
 
         data = await json_read(self._config_path())
         if isinstance(data, dict):
@@ -206,7 +206,7 @@ class PluginConfig:
         用 json_update 以磁盘当前值为基础更新, 保留面板保存的其它字段,
         与并发修改/面板保存互不覆盖。
         """
-        from mohobot.file_store import json_update
+        from mohobot.api import json_update
 
         def _merge(current):
             from copy import deepcopy
