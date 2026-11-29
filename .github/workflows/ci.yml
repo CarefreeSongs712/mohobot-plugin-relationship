@@ -2,15 +2,33 @@ name: ci
 on:
   push:
   pull_request:
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/.mohobot-host
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CarefreeSongs712/mohobot
+          ref: 25964d2b84b5c0897dc96572005819ad740b7f5e
+          path: .mohobot-host
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install ruff pytest pyyaml
-      - run: ruff check --select E9,F63,F7 .
-      - run: python -m compileall -q .
-      - run: python -m pytest -q tests
+      - run: python -m pip install -r .mohobot-host/requirements-dev.txt
+      - run: python -m ruff check --isolated --select E9,F63,F7 main.py relationship_core tests scripts
+      - run: python -m compileall -q main.py relationship_core tests scripts
+      - run: python -m pytest -q -p no:cacheprovider tests
+      - name: Validate the actual candidate archive
+        run: |
+          python scripts/build_release.py --output "$RUNNER_TEMP/relationship-release"
+          mkdir "$RUNNER_TEMP/relationship-unpacked"
+          python -m zipfile -e "$RUNNER_TEMP/relationship-release/relationship-1.0.1.zip" "$RUNNER_TEMP/relationship-unpacked"
+          RELATIONSHIP_PLUGIN_ROOT="$RUNNER_TEMP/relationship-unpacked" python -m pytest -q -p no:cacheprovider tests
