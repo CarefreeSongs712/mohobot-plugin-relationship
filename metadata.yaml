@@ -1,7 +1,7 @@
 name: relationship
 author: CarefreeSongs712
 display_name: 关系管理
-version: 1.0.0
+version: 1.0.1
 description: QQ 好友与群聊管理、入群/好友申请审批、通知处理
 repo: https://github.com/CarefreeSongs712/mohobot-plugin-relationship
 license: AGPL-3.0
